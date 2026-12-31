@@ -93,19 +93,67 @@
 // Peripheral Register Definition Structures
 
 typedef struct {
-	uint32_t MODER;           // GPIO port mode register
-	uint32_t OTYPER;          // GPIO port output type register
-	uint32_t OSPEEDER;        // GPIO port output speed register
-	uint32_t PUPDR;           // GPIO port pull-up/pull-down register
-	uint32_t IDR;             // GPIO port input data register
-	uint32_t ODR;             // GPIO port output data register
-	uint32_t BSRR;            // GPIO port bit set/reset register
-	uint32_t LCKR;            // GPIO port configuration lock register
-	uint32_t AFR[2];          // AFR[0]: GPIO alternate function low register, AFR[1]: GPIO alternate function high register
+	__vo uint32_t CR;              // RCC clock control register
+	__vo uint32_t PLLCFGR;         // RCC PLL configuration register
+	__vo uint32_t CFGR;            // RCC clock configuration register
+	__vo uint32_t CIR;             // RCC clock interrupt register
+	__vo uint32_t AHB1RSTR;        // RCC AHB1 peripheral reset register
+	__vo uint32_t AHB2RSTR;        // RCC AHB2 peripheral reset register
+	__vo uint32_t AHB3RSTR;        // RCC AHB3 peripheral reset register
+	uint32_t      RESERVED0;
+	__vo uint32_t APB1RSTR;        // RCC APB1 peripheral reset register
+	__vo uint32_t APB2RSTR;        // RCC APB2 peripheral reset register
+	uint32_t      RESERVED1[2];
+	__vo uint32_t AHB1ENR;         // RCC AHB1 peripheral clock enable register
+	__vo uint32_t AHB2ENR;         // RCC AHB2 peripheral clock enable register
+	__vo uint32_t AHB3ENR;         // RCC AHB3 peripheral clock enable register
+	uint32_t      RESERVED2;
+	__vo uint32_t APB1ENR;         // RCC APB1 peripheral clock enable register
+	__vo uint32_t APB2ENR;         // RCC APB2 peripheral clock enable register
+	uint32_t      RESERVED3[2];
+	__vo uint32_t AHB1LPENR;       // RCC AHB1 peripheral clock enable in low power mode register
+	__vo uint32_t AHB2LPENR;       // RCC AHB2 peripheral clock enable in low power mode register
+	__vo uint32_t AHB3LPENR;       // RCC AHB3 peripheral clock enable in low power mode register
+	uint32_t      RESERVED4;
+	__vo uint32_t APB1LPENR;       // RCC APB1 peripheral clock enable in low power mode register
+	__vo uint32_t APB2LPENR;       // RCC APB2 peripheral clock enable in low power mode register
+	uint32_t      RESERVED5[2];
+	__vo uint32_t BDCR;            // RCC Backup domain control register
+	__vo uint32_t CSR;             // RCC clock control and status register
+	uint32_t      RESERVED6[2];
+	__vo uint32_t SSCGR;           // RCC spread spectrum clock generation register
+	__vo uint32_t PLLI2SCFGR;      // RCC PLLI2S configuration register
+	__vo uint32_t PLLSAICFGR;      // RCC PLL configuration register
+	__vo uint32_t DCKCFGR;         // RCC dedicated clock configuration register
+	__vo uint32_t CKGATENR;        // RCC clocks gated enable register
+	__vo uint32_t DCKCFGR2;        // RCC dedicated clocks configuration register 2
+
+} RCC_RegDef_t;
+
+
+typedef struct {
+	__vo uint32_t MODER;           // GPIO port mode register
+	__vo uint32_t OTYPER;          // GPIO port output type register
+	__vo uint32_t OSPEEDER;        // GPIO port output speed register
+	__vo uint32_t PUPDR;           // GPIO port pull-up/pull-down register
+	__vo uint32_t IDR;             // GPIO port input data register
+	__vo uint32_t ODR;             // GPIO port output data register
+	__vo uint32_t BSRR;            // GPIO port bit set/reset register
+	__vo uint32_t LCKR;            // GPIO port configuration lock register
+	__vo uint32_t AFR[2];          // AFR[0]: GPIO alternate function low register, AFR[1]: GPIO alternate function high register
 
 } GPIO_RegDef_t;
 
 // Peripheral Definition Macros
-#define GPIOA (GPIO_RegDef_t*) GPIOA_BASEADDR
+#define RCC   ((RCC_RegDef_t*) RCC_BASEADDR)
+
+#define GPIOA ((GPIO_RegDef_t*)GPIOA_BASEADDR)
+#define GPIOB ((GPIO_RegDef_t*)GPIOB_BASEADDR)
+#define GPIOC ((GPIO_RegDef_t*)GPIOC_BASEADDR)
+#define GPIOD ((GPIO_RegDef_t*)GPIOD_BASEADDR)
+#define GPIOE ((GPIO_RegDef_t*)GPIOE_BASEADDR)
+#define GPIOF ((GPIO_RegDef_t*)GPIOF_BASEADDR)
+#define GPIOG ((GPIO_RegDef_t*)GPIOG_BASEADDR)
+#define GPIOH ((GPIO_RegDef_t*)GPIOH_BASEADDR)
 
 #endif /* DRIVERS_INC_STM32F446XX_H_ */
