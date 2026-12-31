@@ -1,0 +1,16 @@
+# Eclipse workspace metadata
+.metadata/
+RemotesystemsTempFiles/
+
+# Build output folders & binaries
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.map
+*.list
