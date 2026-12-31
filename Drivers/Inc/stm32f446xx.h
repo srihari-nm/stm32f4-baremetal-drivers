@@ -8,6 +8,10 @@
 #ifndef DRIVERS_INC_STM32F446XX_H_
 #define DRIVERS_INC_STM32F446XX_H_
 
+#include <stdint.h>
+
+#define __vo volatile
+
 // Base addresses of Flash and SRAM
 #define FLASH_BASEADDR 0x08000000U
 #define SRAM1_BASEADDR 0x20000000U
@@ -84,5 +88,24 @@
 #define BKPSRAM_BASEADDR    (AHB1PERIPH_BASE + 0x4000U)
 #define DMA1_BASEADDR       (AHB1PERIPH_BASE + 0x6000U)
 #define DMA2_BASEADDR       (AHB1PERIPH_BASE + 0x6400U)
+
+//=============================================================================================================
+// Peripheral Register Definition Structures
+
+typedef struct {
+	uint32_t MODER;           // GPIO port mode register
+	uint32_t OTYPER;          // GPIO port output type register
+	uint32_t OSPEEDER;        // GPIO port output speed register
+	uint32_t PUPDR;           // GPIO port pull-up/pull-down register
+	uint32_t IDR;             // GPIO port input data register
+	uint32_t ODR;             // GPIO port output data register
+	uint32_t BSRR;            // GPIO port bit set/reset register
+	uint32_t LCKR;            // GPIO port configuration lock register
+	uint32_t AFR[2];          // AFR[0]: GPIO alternate function low register, AFR[1]: GPIO alternate function high register
+
+} GPIO_RegDef_t;
+
+// Peripheral Definition Macros
+#define GPIOA (GPIO_RegDef_t*) GPIOA_BASEADDR
 
 #endif /* DRIVERS_INC_STM32F446XX_H_ */
