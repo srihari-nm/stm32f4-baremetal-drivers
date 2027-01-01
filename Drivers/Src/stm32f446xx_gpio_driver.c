@@ -109,23 +109,27 @@ void GPIO_DeInit(GPIO_RegDef_t *pGPIOx) {
 
 // GPIO Read and Write
 uint8_t GPIO_ReadFromPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber) {
-
+	return (uint8_t)((pGPIOx->IDR >> PinNumber) & 0x00000001);
 }
 
 uint16_t GPIO_ReadFromPort(GPIO_RegDef_t *pGPIOx) {
-
+	return (uint16_t)pGPIOx->IDR;
 }
 
 void GPIO_WriteToPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber, uint8_t Value) {
-
+	if (Value == GPIO_PIN_SET) {
+		pGPIOx->ODR |= (1 << PinNumber);
+	} else {
+		pGPIOx->ODR &= ~(1 << PinNumber);
+	}
 }
 
 void GPIO_WriteToPort(GPIO_RegDef_t *pGPIOx, uint16_t Value) {
-
+	pGPIOx->ODR = Value;
 }
 
 void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber) {
-
+	pGPIOx->ODR ^= (1 << PinNumber);
 }
 
 // IRQ Configuration and ISR Handling
