@@ -59,6 +59,25 @@ void GPIO_Init(GPIO_Handle_t *pGPIOHandle) {
 		pGPIOHandle->pGPIOx->MODER |= temp; // Set
 	} else {
 		// Interrupt Modes
+		if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_RT) {
+			EXTI->RTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);    // Enable Rising Edge Detection
+			EXTI->FTSR &= ~(1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);   // Disable Falling Edge Detection
+		} else if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_FT) {
+			EXTI->FTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);    // Enable Falling Edge Detection
+			EXTI->RTSR &= ~(1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);   // Disable Rising Edge Detection
+		} else if (pGPIOHandle->GPIO_PinConfig.GPIO_PinMode == GPIO_MODE_IT_RFT) {
+			EXTI->FTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);    // Enable Rising Edge Detection
+			EXTI->RTSR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);    // Enable Falling Edge Detection
+		}
+
+		// Select GPIO port to have control over EXTI line
+		uint8_t temp1 = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber / 4;
+		uint8_t temp2 = pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber % 4;
+		SYSCFG_PCLK_EN();
+		SYSCFG->EXTICR[temp1] |= GPIO_BASEADDR_TO_PORT_CODE(pGPIOHandle->pGPIOx) << (4 * temp2);
+
+		// Un-mask EXTI line
+		EXTI->IMR |= (1 << pGPIOHandle->GPIO_PinConfig.GPIO_PinNumber);
 	}
 
 	// Configure Pin Speed
@@ -133,10 +152,34 @@ void GPIO_ToggleOutputPin(GPIO_RegDef_t *pGPIOx, uint8_t PinNumber) {
 }
 
 // IRQ Configuration and ISR Handling
-void GPIO_IRQConfig(uint8_t IRGNumber, uint8_t IRQPriority, uint8_t EnorDi) {
+void GPIO_IRQInterruptConfig(uint8_t IRQNumber, uint8_t EnorDi) {
+	if (EnorDi == ENABLE) {
+		if (IRQNumber < 32) {
+			*NVIC_ISER0 |= (1 << IRQNumber);
+		} else if (IRQNumber >= 32 && IRQNumber < 64) {
+			*NVIC_ISER1 |= (1 << (IRQNumber % 32));
+		} else if (IRQNumber >= 64 && IRQNumber < 96) {
+			*NVIC_ISER2 |= (1 << IRQNumber % 64);
+		}
+	} else {
+		if (IRQNumber < 32) {
+			*NVIC_ICER0 |= (1 << IRQNumber);
+		} else if (IRQNumber >= 32 && IRQNumber < 64) {
+			*NVIC_ICER1 |= (1 << (IRQNumber % 32));
+		} else if (IRQNumber >= 64 && IRQNumber < 96) {
+			*NVIC_ICER2 |= (1 << IRQNumber % 64);
+		}
+	}
+}
 
+void GPIO_IRQPriorityConfig(uint8_t IRQNumber, uint8_t IRQPriority) {
+	uint8_t iprx = IRQNumber / 4;
+	uint8_t iprx_section = IRQNumber % 4;
+	uint8_t shift_amount = (8 * iprx_section) + (8 - NO_PR_BITS_IMPLEMENTED);
+	*(uint32_t*)(NVIC_PR_BASEADDR + (4 * iprx)) |= IRQPriority << shift_amount;
 }
 
 void GPIO_IRQHandling(uint8_t PinNumber) {
-
-}
+	// Don't use |= for W1C. It defeats the purpose if you do. Directly do a atomic write.
+	EXTI->PR = (1 << PinNumber);
+	}

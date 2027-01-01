@@ -12,6 +12,25 @@
 
 #define __vo volatile
 
+// ========================================================================================================
+//                                         Processor Specific Macros
+#define NVIC_PR_BASEADDR        0xE000E400U
+#define NO_PR_BITS_IMPLEMENTED  4     // Only Upper 4 priority bits are implemented in ARM Cortex M4
+
+// Interrupt Set Register
+#define NVIC_ISER0    ((__vo uint32_t*)0xE000E100)
+#define NVIC_ISER1    ((__vo uint32_t*)0xE000E104)
+#define NVIC_ISER2    ((__vo uint32_t*)0xE000E108)
+#define NVIC_ISER3    ((__vo uint32_t*)0xE000E10C)
+
+// Interrupt Clear Register
+#define NVIC_ICER0    ((__vo uint32_t*)0xE000E180)
+#define NVIC_ICER1    ((__vo uint32_t*)0xE000E184)
+#define NVIC_ICER2    ((__vo uint32_t*)0xE000E188)
+#define NVIC_ICER3    ((__vo uint32_t*)0xE000E18C)
+
+
+//=========================================================================================================
 // Base addresses of Flash and SRAM
 #define FLASH_BASEADDR 0x08000000U
 #define SRAM1_BASEADDR 0x20000000U
@@ -144,6 +163,26 @@ typedef struct {
 
 } GPIO_RegDef_t;
 
+typedef struct {
+	__vo uint32_t MEMRMP;          // SYSCFG memory remap register
+	__vo uint32_t PMC;             // SYSCFG peripheral mode configuration register
+	__vo uint32_t EXTICR[4];           // SYSCFG external interrupt configuration register [0-3]
+	uint32_t RESERVED0[2];
+	__vo uint32_t CMPCR;           // Compensation cell control register
+	uint32_t RESERVED1[2];
+	__vo uint32_t CFGR;            // SYSCFG configuration register
+} SYSCFG_RegDef_t;
+
+
+typedef struct {
+	__vo uint32_t IMR;          // Interrupt mask register
+	__vo uint32_t EMR;          // Event mask register
+	__vo uint32_t RTSR;         // Rising trigger selection register
+	__vo uint32_t FTSR;         // Falling trigger selection register
+	__vo uint32_t SWIER;        // Software interrupt event register
+	__vo uint32_t PR;           // Pending register
+} EXTI_RegDef_t;
+
 // Peripheral Definition Macros
 #define RCC   ((RCC_RegDef_t*) RCC_BASEADDR)
 
@@ -155,6 +194,9 @@ typedef struct {
 #define GPIOF ((GPIO_RegDef_t*)GPIOF_BASEADDR)
 #define GPIOG ((GPIO_RegDef_t*)GPIOG_BASEADDR)
 #define GPIOH ((GPIO_RegDef_t*)GPIOH_BASEADDR)
+
+#define SYSCFG ((SYSCFG_RegDef_t*)SYSCFG_BASEADDR)
+#define EXTI   ((EXTI_RegDef_t*)EXTI_BASEADDR)
 
 //=============================================================================================================
 // Peripheral Clock Enable Macros
@@ -233,6 +275,26 @@ typedef struct {
 #define GPIOF_REG_RESET() do {(RCC -> AHB1RSTR |= (1 << 5)); (RCC -> AHB1RSTR &= ~(1 << 5));} while(0)
 #define GPIOG_REG_RESET() do {(RCC -> AHB1RSTR |= (1 << 6)); (RCC -> AHB1RSTR &= ~(1 << 6));} while(0)
 #define GPIOH_REG_RESET() do {(RCC -> AHB1RSTR |= (1 << 7)); (RCC -> AHB1RSTR &= ~(1 << 7));} while(0)
+
+// Function Macro to return the Port Code of a GPIO Port.
+// TODO: Assess if this is the right place for it.
+#define GPIO_BASEADDR_TO_PORT_CODE(x)  ((x == GPIOA) ? 0 :\
+										(x == GPIOB) ? 1 :\
+										(x == GPIOC) ? 2 :\
+										(x == GPIOD) ? 3 :\
+									    (x == GPIOE) ? 4 :\
+										(x == GPIOF) ? 5 :\
+										(x == GPIOG) ? 6 :\
+										(x == GPIOH) ? 7 : 0)
+
+// IIRQ (Interrupt Request) Numbers for STM32F446xx
+#define IRQ_NO_EXTI0        6
+#define IRQ_NO_EXTI1        7
+#define IRQ_NO_EXTI2        8
+#define IRQ_NO_EXTI3        9
+#define IRQ_NO_EXTI4        10
+#define IRQ_NO_EXTI9_5      23
+#define IRQ_NO_EXTI15_10    40
 
 // Generic Macros
 #define ENABLE           1
