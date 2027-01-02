@@ -183,6 +183,20 @@ typedef struct {
 	__vo uint32_t PR;           // Pending register
 } EXTI_RegDef_t;
 
+
+typedef struct {
+	__vo uint32_t CR1;            // SPI control register 1
+	__vo uint32_t CR2;            // SPI control register 2
+	__vo uint32_t SR;             // SPI status register
+	__vo uint32_t DR;             // SPI data register
+	__vo uint32_t CRCPR;          // SPI CRC polynomial register
+	__vo uint32_t RXCRCR;         // SPI RX CRC register
+	__vo uint32_t TXCRCR;         // SPI TX CRC register
+	__vo uint32_t I2SCFGR;        // SPI_I2S configuration register
+	__vo uint32_t I2SPR;          // SPI_I2S prescaler register
+} SPI_RegDef_t;
+
+
 // Peripheral Definition Macros
 #define RCC   ((RCC_RegDef_t*) RCC_BASEADDR)
 
@@ -197,6 +211,12 @@ typedef struct {
 
 #define SYSCFG ((SYSCFG_RegDef_t*)SYSCFG_BASEADDR)
 #define EXTI   ((EXTI_RegDef_t*)EXTI_BASEADDR)
+
+#define SPI1  ((SPI_RegDef_t*)SPI1_BASEADDR)
+#define SPI2  ((SPI_RegDef_t*)SPI2_BASEADDR)
+#define SPI3  ((SPI_RegDef_t*)SPI3_BASEADDR)
+#define SPI4  ((SPI_RegDef_t*)SPI4_BASEADDR)
+
 
 //=============================================================================================================
 // Peripheral Clock Enable Macros
@@ -276,6 +296,12 @@ typedef struct {
 #define GPIOG_REG_RESET() do {(RCC -> AHB1RSTR |= (1 << 6)); (RCC -> AHB1RSTR &= ~(1 << 6));} while(0)
 #define GPIOH_REG_RESET() do {(RCC -> AHB1RSTR |= (1 << 7)); (RCC -> AHB1RSTR &= ~(1 << 7));} while(0)
 
+// SPI Peripheral Reset Macros
+#define SPI1_REG_RESET() do {(RCC -> APB2RSTR |= (1 << 12)); (RCC -> AHB1RSTR &= ~(1 << 13));} while(0)
+#define SPI2_REG_RESET() do {(RCC -> APB1RSTR |= (1 << 14)); (RCC -> AHB1RSTR &= ~(1 << 14));} while(0)
+#define SPI3_REG_RESET() do {(RCC -> APB1RSTR |= (1 << 15)); (RCC -> AHB1RSTR &= ~(1 << 15));} while(0)
+#define SPI4_REG_RESET() do {(RCC -> APB2RSTR |= (1 << 13)); (RCC -> AHB1RSTR &= ~(1 << 13));} while(0)
+
 // Function Macro to return the Port Code of a GPIO Port.
 // TODO: Assess if this is the right place for it.
 #define GPIO_BASEADDR_TO_PORT_CODE(x)  ((x == GPIOA) ? 0 :\
@@ -287,7 +313,17 @@ typedef struct {
 										(x == GPIOG) ? 6 :\
 										(x == GPIOH) ? 7 : 0)
 
-// IIRQ (Interrupt Request) Numbers for STM32F446xx
+// Generic Macros
+#define ENABLE           1
+#define DISABLE          0
+#define SET              ENABLE
+#define RESET            DISABLE
+#define FLAG_SET         SET
+#define FLAG_RESET       RESET
+#define GPIO_PIN_SET     SET
+#define GPIO_PIN_RESET   RESET
+
+// IRQ (Interrupt Request) Numbers for STM32F446xx
 #define IRQ_NO_EXTI0        6
 #define IRQ_NO_EXTI1        7
 #define IRQ_NO_EXTI2        8
@@ -296,15 +332,47 @@ typedef struct {
 #define IRQ_NO_EXTI9_5      23
 #define IRQ_NO_EXTI15_10    40
 
-// Generic Macros
-#define ENABLE           1
-#define DISABLE          0
-#define SET              ENABLE
-#define RESET            DISABLE
-#define GPIO_PIN_SET     SET
-#define GPIO_PIN_RESET   RESET
+// Peripheral Register Bit Position Macros
+// SPI Control Register 1
+#define SPI_CR1_CPHA        0
+#define SPI_CR1_CPOL        1
+#define SPI_CR1_MSTR        2
+#define SPI_CR1_BR          3
+#define SPI_CR1_SPE         6
+#define SPI_CR1_LSBFIRST    7
+#define SPI_CR1_SSI         8
+#define SPI_CR1_SSM         9
+#define SPI_CR1_RXONLY      10
+#define SPI_CR1_DFF         11
+#define SPI_CR1_CRCNEXT     12
+#define SPI_CR1_CRCEN       13
+#define SPI_CR1_BIDIOE      14
+#define SPI_CR1_BIDIMODE    15
+
+// SPI Control Register 2
+#define SPI_CR2_RXDMAEN    0
+#define SPI_CR2_TXDMAEN    1
+#define SPI_CR2_SSOE       2
+#define SPI_CR2_FRF        4
+#define SPI_CR2_ERRIE      5
+#define SPI_CR2_RXNEIE     6
+#define SPI_CR2_TXEIE      7
+
+// SPI Status Register
+#define SPI_SR_RXNE      0
+#define SPI_SR_TXE       1
+#define SPI_SR_CHSIDE    2
+#define SPI_SR_UDR       3
+#define SPI_SR_CRCERR    4
+#define SPI_SR_MODF      5
+#define SPI_SR_OVR       6
+#define SPI_SR_BSY       7
+#define SPI_SR_FRE       8
+
+// SPI Flag
 
 #include "stm32f446xx_gpio_driver.h"
+#include "stm32f446xx_spi_driver.h"
 
 //
 #endif /* DRIVERS_INC_STM32F446XX_H_ */
