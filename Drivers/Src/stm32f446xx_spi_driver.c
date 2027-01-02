@@ -33,6 +33,24 @@ void SPI_PeriClockControl(SPI_RegDef_t *pSPIx, uint8_t EnorDi) {
 	}
 }
 
+// SPI Peripheral Control - Enable or Disable SPI
+void SPI_PeripheralControl(SPI_RegDef_t *pSPIx, uint8_t EnorDi) {
+	if (EnorDi) {
+		pSPIx->CR1 |= (1 << SPI_CR1_SPE);
+	} else {
+		pSPIx->CR1 &= ~(1 << SPI_CR1_SPE);
+	}
+}
+
+// SPI SSI Control. Configure the value of NSS in Master mode.
+void SPI_SSIControl(SPI_RegDef_t *pSPIx, uint8_t EnorDi) {
+	if (EnorDi) {
+		pSPIx->CR1 |= (1 << SPI_CR1_SSI);
+	} else {
+		pSPIx->CR1 &= ~(1 << SPI_CR1_SSI);
+	}
+}
+
 // SPI Initialization/De-initialization
 void SPI_Init(SPI_Handle_t *pSPIHandle) {
 	uint32_t tempreg = 0;

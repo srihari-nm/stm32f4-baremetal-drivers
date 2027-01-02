@@ -75,6 +75,12 @@ typedef struct {
 // SPI Peripheral Clock Control
 void SPI_PeriClockControl(SPI_RegDef_t *pSPIx, uint8_t EnorDi);
 
+// SPI Peripheral Control
+void SPI_PeripheralControl(SPI_RegDef_t *pSPIx, uint8_t EnorDi);
+
+// SPI SSI Control
+void SPI_SSIControl(SPI_RegDef_t *pSPIx, uint8_t EnorDi);
+
 // SPI Initialization/De-initialization
 void SPI_Init(SPI_Handle_t *pSPIHandle);
 void SPI_DeInit(SPI_RegDef_t *pSPIx);

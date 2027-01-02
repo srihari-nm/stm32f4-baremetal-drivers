@@ -369,8 +369,6 @@ typedef struct {
 #define SPI_SR_BSY       7
 #define SPI_SR_FRE       8
 
-// SPI Flag
-
 #include "stm32f446xx_gpio_driver.h"
 #include "stm32f446xx_spi_driver.h"
 
